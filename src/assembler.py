@@ -46,15 +46,34 @@ def parse(source):
     return program
 
 
+SIZE = 4
+OP_BITS = 4
+
+
+def encode(instruction):
+    """Записать A в младшие биты, B в следующие биты."""
+    a, b = instruction
+    return ((b << OP_BITS) | a).to_bytes(SIZE, "little")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--test", action="store_true")
+    parser.add_argument("--fields", action="store_true")
     args = parser.parse_args()
     try:
         program = parse(args.source.read_text(encoding="utf-8-sig"))
+        if args.source.resolve() == args.output.resolve():
+            raise ValueError("пути должны отличаться")
+        data = b"".join(map(encode, program))
+        args.output.write_bytes(data)
+        print(f"{len(data)} bytes")
         if args.test:
+            for command in program:
+                print(", ".join(f"0x{x:02X}" for x in encode(command)))
+        if args.fields:
             for a, b in program:
                 print(f"A={a}, B={b}")
     except (OSError, ValueError) as error:
