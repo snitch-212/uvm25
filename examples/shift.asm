@@ -1,0 +1,6 @@
+push(2)
+push(5)
+mem[20] = pop() << pop()
+push(5)
+push(2)
+mem[21] = pop() << pop()

@@ -7,6 +7,8 @@ from .assembler import (
     OP_BITS, PUSH, READ, SHIFT, SIZE, STORE, WIDTH, Instruction,
 )
 
+WORD_BITS = 32
+WORD_MASK = (1 << WORD_BITS) - 1
 LIMIT = 1 << WIDTH[STORE]
 MASK = (1 << OP_BITS) - 1
 
@@ -39,7 +41,8 @@ def execute(command, stack, memory):
     elif a == STORE:
         memory[b] = stack.pop()
     elif a == SHIFT:
-        raise ValueError("АЛУ пока не реализовано")
+        value, count = stack.pop(), stack.pop()
+        memory[b] = (value << count) & WORD_MASK if count < WORD_BITS else 0
 
 
 def run(code):

@@ -42,3 +42,11 @@ class MachineTests(unittest.TestCase):
             self.assertEqual(actual, [("1", "9"), ("2", "0")])
             with self.assertRaises(ValueError):
                 dump({}, path, 2, 1)
+
+    def test_order(self):
+        self.assertEqual(example("shift.asm"), {20: 20, 21: 64})
+
+    def test_overflow(self):
+        for count, value in [(31, 1 << 31), (32, 0), (999, 0)]:
+            code = f"push({count})\npush(3)\nmem[0]=pop()<<pop()"
+            self.assertEqual(run(assemble(code)), {0: value})
